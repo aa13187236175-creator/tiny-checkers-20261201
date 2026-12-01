@@ -30,9 +30,9 @@ for i in range(32):
  PK.append(4 if c else 0)
 PM=tuple(PM);PW=tuple(PW);PK=tuple(PK)
 T={}
-KL=[[0,0] for _ in range(64)]
+KL=[[0,0] for _ in range(256)]
 N=0
-LIM=20000
+LIM=16000
 class X(Exception):pass
 def post(p,b):
  r=u.Request(E+p,data=json.dumps(b).encode(),headers={"content-type":"application/json"})
@@ -126,7 +126,7 @@ def choose(b,s,legal):
  if len(T)>150000:T.clear()
  ms=[tuple(IDX[m[j:j+2]] for j in range(0,len(m),2)) for m in legal]
  N=0;d=1;bm=ms[0]
- while N<LIM:
+ while N<LIM and d<=40:
   try:bm=root(b,s,ms,d)
   except X:break
   d+=1
@@ -139,7 +139,8 @@ while True:
   ps=g["position"].split()
   b=[{".":0,"b":1,"B":2,"w":-1,"W":-2}[c] for c in ps[0]]
   s=1 if ps[1]=="b" else -1
-  mv=choose(b,s,g["legal_moves"])
+  try:mv=choose(b,s,g["legal_moves"])
+  except Exception:mv=g["legal_moves"][0]
   h=post("/move",{"game":g["game"],"move":mv})
   if h is None:
    h=post("/move",{"game":g["game"],"move":g["legal_moves"][0]})
